@@ -1,0 +1,223 @@
+/* Andika is getekend voor kinderen die leren lezen: a, g, I en l zijn goed te onderscheiden. */
+@font-face { font-family: Andika; font-weight: 400; font-display: swap; src: url(fonts/andika-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Andika; font-weight: 700; font-display: swap; src: url(fonts/andika-latin-700-normal.woff2) format('woff2'); }
+
+:root {
+  color-scheme: light;
+  --tafel: #ffd02e;
+  --tafel-diep: #f0b400;
+  --groen: #0d4a40;
+  --groen-diep: #062a24;
+  --wit: #fff;
+  --zacht: #e6f0ec;
+  --zacht-diep: #c3d6cf;
+  --rand: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+body {
+  background: var(--tafel);
+  color: var(--groen);
+  font: 400 17px/1.35 Andika, 'Trebuchet MS', sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button, label, input { font: inherit; color: inherit; touch-action: manipulation; }
+button, label { cursor: pointer; }
+:focus-visible { outline: 4px solid #1f65b8; outline-offset: 2px; }
+
+.verstopt { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.icoon {
+  width: 28px; height: 28px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* Indeling: het bord is altijd in beeld, alleen het paneel schuift. */
+.app {
+  height: 100vh; height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  display: grid;
+  grid-template: 'kop' auto 'bord' min(100vw, 46vh) 'stappen' auto 'paneel' minmax(0, 1fr) / minmax(0, 1fr);
+}
+.kop { grid-area: kop; padding: 12px 16px 0; line-height: 0; }
+.kop img { width: min(100%, 260px); height: auto; }
+
+.bord { grid-area: bord; position: relative; margin: 10px 12px; display: grid; place-items: center; min-width: 0; min-height: 0; }
+#doek { display: block; border-radius: 12px; box-shadow: 0 5px 0 var(--tafel-diep); touch-action: none; }
+.met-beeld #doek { cursor: grab; }
+.met-beeld #doek:active { cursor: grabbing; }
+
+.kies { position: absolute; inset: 0; display: grid; place-items: center; }
+.met-beeld .kies { display: none; }
+.kies-knop {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--groen); color: var(--wit); font-weight: 700; font-size: 22px;
+  padding: 16px 24px; border-radius: 20px; box-shadow: 0 6px 0 var(--groen-diep);
+}
+.kies-knop .icoon { width: 40px; height: 40px; }
+.kies:active .kies-knop { transform: translateY(5px); box-shadow: 0 1px 0 var(--groen-diep); }
+.app:has(.verstopt:focus-visible) .kies-knop, .app:has(.verstopt:focus-visible) label.knop { outline: 4px solid #1f65b8; outline-offset: 3px; }
+.sleept .bord { outline: 6px dashed var(--groen); outline-offset: -2px; border-radius: 16px; }
+
+.melding {
+  position: absolute; bottom: 12px; max-width: calc(100% - 24px);
+  background: var(--groen); color: var(--wit); font-weight: 700;
+  padding: 10px 18px; border-radius: 14px; text-align: center;
+}
+.melding:empty { display: none; }
+
+.strijkbout { position: absolute; left: 0; top: 50%; width: 120px; visibility: hidden; pointer-events: none; }
+
+/* Stappen: tabbladen die aan het paneel vastzitten */
+.stappen { grid-area: stappen; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 12px; }
+.stappen button {
+  border: 0; background: var(--tafel-diep); border-radius: var(--rand) var(--rand) 0 0;
+  padding: 8px 2px 6px; min-height: 60px;
+  display: grid; justify-items: center; gap: 0; font-size: 16px; font-weight: 700; line-height: 1.2;
+}
+.stappen button[aria-selected='true'] { background: var(--wit); }
+.stappen button:disabled { opacity: 0.45; cursor: default; }
+.stappen button:focus-visible { outline-offset: -5px; }
+
+.paneel { grid-area: paneel; background: var(--wit); display: flex; flex-direction: column; min-height: 0; }
+.inhoud { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 18px; overscroll-behavior: contain; }
+.inhoud > * + *, #met-plaatje > * + * { margin-top: 12px; }
+#met-plaatje + h2, .borden + h2 { margin-top: 22px; }
+#met-plaatje[hidden] + h2 { margin-top: 0; }
+h2 { font-size: 19px; line-height: 1.25; }
+
+.rij { display: flex; gap: 10px; flex-wrap: wrap; }
+.knop {
+  flex: 1 1 auto; min-height: 54px; padding: 8px 14px; border: 0; border-radius: var(--rand);
+  background: var(--zacht); box-shadow: 0 4px 0 var(--zacht-diep);
+  display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;
+}
+.knop:active:not(:disabled), .voorbeelden button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--zacht-diep); }
+.knop:disabled { opacity: 0.4; cursor: default; }
+
+.verder {
+  margin: 8px 16px calc(14px + env(safe-area-inset-bottom)); min-height: 58px; border: 0; border-radius: 18px;
+  background: var(--groen); color: var(--wit); box-shadow: 0 5px 0 var(--groen-diep);
+  display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 20px; font-weight: 700;
+}
+.verder:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--groen-diep); }
+
+.schakel {
+  width: 100%; min-height: 54px; padding: 6px 4px; border: 0; background: none;
+  display: flex; align-items: center; gap: 14px; font-weight: 700; text-align: left;
+}
+.schuif { width: 62px; height: 36px; border-radius: 18px; background: #8fa8a0; position: relative; flex: none; transition: background 0.15s; }
+.schuif::after {
+  content: ''; position: absolute; left: 4px; top: 4px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--wit); transition: transform 0.15s;
+}
+.schakel[aria-checked='true'] .schuif { background: #1d8a4b; }
+.schakel[aria-checked='true'] .schuif::after { transform: translateX(26px); }
+
+.voorbeelden { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 10px; }
+.voorbeelden button {
+  border: 0; border-radius: var(--rand); background: var(--zacht); box-shadow: 0 4px 0 var(--zacht-diep);
+  height: 60px; font-size: 34px; line-height: 1;
+}
+
+.borden { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.borden button {
+  border: 4px solid transparent; border-radius: 18px; background: var(--zacht); padding: 10px 4px 8px;
+  display: grid; justify-items: center; align-content: end; gap: 6px; font-weight: 700; line-height: 1.2;
+}
+.borden button[aria-pressed='true'] { border-color: var(--groen); background: var(--wit); }
+.borden small { font-size: 15px; font-weight: 400; }
+.mini { display: grid; gap: 2px; }
+.mini.vier { grid-template-columns: auto auto; }
+.mini i {
+  display: block; border-radius: 4px; border: 2px solid var(--groen);
+  background: var(--wit) radial-gradient(circle, var(--groen) 1.2px, transparent 1.5px) 0 0 / 6px 6px;
+}
+
+.tellers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.teller { display: flex; align-items: center; gap: 10px; }
+.teller > span { display: flex; align-items: center; gap: 8px; width: 92px; font-weight: 700; }
+.teller .knop { flex: 0 0 58px; padding: 0; }
+.teller input {
+  flex: 1 1 60px; min-width: 0; max-width: 90px; height: 54px; border: 3px solid var(--zacht-diep); border-radius: var(--rand);
+  background: var(--wit); text-align: center; font-size: 24px; font-weight: 700; user-select: text; -webkit-user-select: text;
+}
+
+#paneel-kleuren .knop { min-height: 46px; }
+.kralen { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.kralen button {
+  border: 0; background: none; border-radius: var(--rand); padding: 6px 0; min-height: 84px;
+  display: grid; justify-items: center; align-content: start; gap: 2px; font-size: 15px; line-height: 1.2;
+}
+.kraal { position: relative; width: 48px; height: 48px; display: block; }
+.kraal svg { width: 100%; height: 100%; display: block; transition: transform 0.12s; }
+.kralen b { font-size: 19px; }
+#kleuren button[aria-pressed='false'] svg { transform: scale(0.55); opacity: 0.45; }
+#kleuren button[aria-pressed='false'] { color: #54736b; }
+#kleuren button[aria-pressed='true'] .kraal::after {
+  content: ''; position: absolute; right: -7px; bottom: -3px; width: 24px; height: 24px; border-radius: 50%;
+  border: 3px solid var(--wit);
+  background: #1d8a4b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 9.5 3 3 6-7'/%3E%3C/svg%3E") center / 100%;
+}
+#paneel-maken .rij { flex-wrap: nowrap; }
+#paneel-maken .knop { flex: 1 1 0; flex-direction: column; gap: 2px; padding: 8px 4px; }
+#nodig button[aria-pressed='true'] { background: var(--tafel); }
+.let-op { font-size: 16px; }
+
+/* Liggend scherm: bord links, de rest rechts */
+@media (min-aspect-ratio: 1/1) {
+  .app {
+    grid-template: 'bord kop' auto 'bord stappen' auto 'bord paneel' minmax(0, 1fr) / minmax(0, 1fr) clamp(330px, 38vw, 480px);
+    padding-top: 0;
+  }
+  .kop { padding: 16px 16px 14px; }
+  .bord { margin: 20px; }
+  .kies-knop { font-size: 26px; padding: 20px 30px; }
+  .voorbeelden { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 12px; }
+  .voorbeelden button { height: 80px; font-size: 46px; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .kop { padding: 8px 12px 6px; }
+  .kop img { width: 180px; }
+  .bord { margin: 10px; }
+  .stappen button { min-height: 48px; padding: 4px 2px; font-size: 14px; }
+  .stappen .icoon { width: 22px; height: 22px; }
+  .verder { min-height: 48px; }
+}
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) {
+  body { font-size: 19px; }
+  .app { grid-template-rows: auto min(100vw, 54vh) auto minmax(0, 1fr); }
+  .kop img { width: 340px; }
+  .inhoud { padding-left: 28px; padding-right: 28px; }
+  .voorbeelden { grid-template-columns: repeat(6, 1fr); }
+  .verder { margin-left: 28px; margin-right: 28px; }
+}
+@media (max-height: 640px) and (max-aspect-ratio: 1/1) {
+  .app { grid-template-rows: auto min(100vw, 38vh) auto minmax(0, 1fr); }
+  .stappen button { min-height: 52px; padding: 5px 2px 4px; }
+  .verder { min-height: 48px; margin-top: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Papier: alleen het voorbeeld en de kralenlijst */
+.papier { display: none; }
+@page { size: A4 portrait; margin: 10mm; }
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  .app { display: none; }
+  .papier { display: block; color: #000; }
+  .papier img { display: block; margin: 0 auto; }
+  .papier ul { list-style: none; padding: 0; margin-top: 6mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm 4mm; }
+  .papier li { display: flex; align-items: center; gap: 2mm; font-size: 11pt; break-inside: avoid; }
+  .papier li svg { width: 7mm; height: 7mm; flex: none; }
+}
